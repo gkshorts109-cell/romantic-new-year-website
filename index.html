@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027, My Favourite Person! ❤️</title>
+
+  <!-- Free romantic Google Fonts (graceful local fallbacks included in CSS) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ================================================================
+       GLOBAL AMBIENT DECORATIONS
+       Dreamy pastel sky-blue to lavender fantasy atmosphere shared across
+       all five pages: glowing orbs, twinkling stars, floating hearts/sparkles,
+       and celebration fireworks canvas.
+       ================================================================ -->
+  <div class="sky-orbs" aria-hidden="true">
+    <span class="sky-orb orb-blue"></span>
+    <span class="sky-orb orb-lavender"></span>
+    <span class="sky-orb orb-mist"></span>
+    <span class="sky-orb orb-pearl"></span>
+  </div>
+  <div id="starfieldLayer" class="starfield-layer" aria-hidden="true"></div>
+  <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+  <div id="floatingLayer" class="floating-layer" aria-hidden="true"></div>
+  <div id="burstLayer" class="burst-layer" aria-hidden="true"></div>
+
+  <!-- Minimal floating 5-page journey indicator (strictly 5 pages) -->
+  <nav class="chapter-nav" aria-label="Story pages">
+    <button type="button" class="chapter-dot active" data-go-page="1" aria-label="Page 1: New Year Introduction" title="Intro">
+      <span>1</span>
+    </button>
+    <button type="button" class="chapter-dot" data-go-page="2" aria-label="Page 2: Just Her" title="Just Her">
+      <span>2</span>
+    </button>
+    <button type="button" class="chapter-dot" data-go-page="3" aria-label="Page 3: Our Memories" title="Our Memories">
+      <span>3</span>
+    </button>
+    <button type="button" class="chapter-dot" data-go-page="4" aria-label="Page 4: One Special Photo" title="Special Moment">
+      <span>4</span>
+    </button>
+    <button type="button" class="chapter-dot" data-go-page="5" aria-label="Page 5: The Special Letter" title="Final Letter">
+      <span>5</span>
+    </button>
+  </nav>
+
+  <!-- Subtle corner soundless sparkle pill showing current page -->
+  <div class="chapter-badge" id="chapterBadge" aria-live="polite">
+    <span class="chapter-badge-heart">💗</span>
+    <span id="chapterBadgeText">Page 1 of 5</span>
+  </div>
+
+  <!-- Shared inline SVG defs (reusable blossoms, ribbons, sparkles) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Soft pastel sakura / peony flower (harmonized with sky-blue & lavender) -->
+      <g id="svg-blossom">
+        <ellipse cx="50" cy="24" rx="14" ry="20" fill="#e6c8ff" opacity="0.92" />
+        <ellipse cx="50" cy="24" rx="14" ry="20" fill="#ffd8ea" opacity="0.9" transform="rotate(72 50 50)" />
+        <ellipse cx="50" cy="24" rx="14" ry="20" fill="#cfe6ff" opacity="0.92" transform="rotate(144 50 50)" />
+        <ellipse cx="50" cy="24" rx="14" ry="20" fill="#f3d9ff" opacity="0.9" transform="rotate(216 50 50)" />
+        <ellipse cx="50" cy="24" rx="14" ry="20" fill="#ffcfe4" opacity="0.92" transform="rotate(288 50 50)" />
+        <circle cx="50" cy="50" r="10" fill="#fce49c" />
+        <circle cx="46" cy="46" r="2.2" fill="#d9a441" />
+        <circle cx="54" cy="47" r="2" fill="#d9a441" />
+        <circle cx="50" cy="54" r="2.2" fill="#d9a441" />
+        <circle cx="46" cy="53" r="1.6" fill="#ffffff" />
+      </g>
+
+      <!-- Small leaf sprig (cool dreamy sage-mint) -->
+      <g id="svg-leaf">
+        <path d="M50 88 C20 72, 12 36, 50 10 C88 36, 80 72, 50 88 Z" fill="#c7e8ea" opacity="0.72" />
+        <path d="M50 85 L50 18" stroke="#92c3cf" stroke-width="2.5" stroke-linecap="round" opacity="0.7" />
+      </g>
+
+      <!-- Satin pastel lavender-blush ribbon bow -->
+      <g id="svg-bow">
+        <path d="M60 44 C36 22, 10 24, 14 48 C18 68, 44 62, 60 48 Z" fill="#d9b4f8" stroke="#9a72c9" stroke-width="2" />
+        <path d="M60 44 C84 22, 110 24, 106 48 C102 68, 76 62, 60 48 Z" fill="#b7d8ff" stroke="#6f9ad6" stroke-width="2" />
+        <path d="M54 50 L36 86 L49 78 L58 90 L60 54 Z" fill="#e5ccf9" stroke="#9a72c9" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="M66 50 L84 86 L71 78 L62 90 L60 54 Z" fill="#cce4ff" stroke="#6f9ad6" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="M30 40 C38 35, 46 39, 51 44" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8" />
+        <path d="M90 40 C82 35, 74 39, 69 44" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8" />
+        <rect x="51" y="37" width="18" height="17" rx="7" fill="#f082b4" stroke="#c8538a" stroke-width="1.8" />
+      </g>
+
+      <!-- 4-point golden sparkle -->
+      <g id="svg-sparkle">
+        <path d="M50 4 C54 34, 66 46, 96 50 C66 54, 54 66, 50 96 C46 66, 34 54, 4 50 C34 46, 46 34, 50 4 Z" fill="currentColor" />
+      </g>
+
+      <!-- Cute glowing pastel cloud puff -->
+      <g id="svg-cloud">
+        <path d="M24 58 H116 C128 58 136 49 134 38 C132 28 123 22 113 24 C109 12 96 6 84 10 C75 1 57 3 50 14 C40 12 30 19 29 29 C17 29 8 38 10 49 C12 55 18 58 24 58 Z" fill="#ffffff" opacity="0.55" />
+      </g>
+
+      <!-- ============================================================
+           COHESIVE CHIBI / KAWAII COUPLE SVG ILLUSTRATIONS
+           Transparent background | Same style across all 5 pages
+           ============================================================ -->
+
+      <!-- Scene 1: Chibi couple standing together waving happily under stars -->
+      <g id="chibi-couple-wave">
+        <ellipse cx="100" cy="186" rx="70" ry="10" fill="#8b68c9" opacity="0.16" />
+        <path class="chibi-heart-beat" d="M100 38 C91 29, 82 35, 86 45 C89 52, 100 59, 100 59 C100 59, 111 52, 114 45 C118 35, 109 29, 100 38 Z" fill="#f37db0" stroke="#ffffff" stroke-width="2" />
+        <path d="M36 46 L39 54 L47 57 L39 60 L36 68 L33 60 L25 57 L33 54 Z" fill="#ffe69a" />
+        <path d="M164 42 L166.5 48 L172.5 50.5 L166.5 53 L164 59 L161.5 53 L155.5 50.5 L161.5 48 Z" fill="#ffffff" />
+
+        <!-- CHIBI BOY (Left) -->
+        <g transform="translate(8, 0)">
+          <rect x="46" y="164" width="12" height="16" rx="6" fill="#6f7ea8" />
+          <rect x="64" y="164" width="12" height="16" rx="6" fill="#6f7ea8" />
+          <ellipse cx="52" cy="180" rx="8" ry="5" fill="#4b4770" />
+          <ellipse cx="70" cy="180" rx="8" ry="5" fill="#4b4770" />
+          <path d="M38 134 C38 118, 84 118, 84 134 L86 164 C86 170, 36 170, 36 164 Z" fill="#8ec5ff" stroke="#5c93cf" stroke-width="2.4" />
+          <path d="M54 124 L54 140 M68 124 L68 140" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="61" cy="147" r="4" fill="#f6a6cb" opacity="0.9" />
+          <g class="chibi-wave-arm" style="transform-origin: 39px 136px;">
+            <path d="M39 135 C22 128, 16 112, 22 104" fill="none" stroke="#8ec5ff" stroke-width="11" stroke-linecap="round" />
+            <circle cx="22" cy="102" r="6.5" fill="#ffe7dc" stroke="#d9b3a3" stroke-width="1.6" />
+          </g>
+          <path d="M83 136 C90 144, 88 156, 82 158" fill="none" stroke="#8ec5ff" stroke-width="9" stroke-linecap="round" />
+          <circle cx="82" cy="158" r="5.5" fill="#ffe7dc" />
+          <circle cx="61" cy="91" r="35" fill="#46385a" />
+          <ellipse cx="61" cy="96" rx="31" ry="27" fill="#ffe7dc" stroke="#c89fa8" stroke-width="2" />
+          <path d="M29 90 C30 62, 50 56, 63 56 C78 56, 94 66, 92 91 C86 80, 77 77, 70 84 C65 74, 54 74, 48 84 C42 78, 35 81, 29 90 Z" fill="#46385a" />
+          <path d="M45 65 C55 60, 66 60, 74 64" fill="none" stroke="#7d6996" stroke-width="3" stroke-linecap="round" opacity="0.65" />
+          <ellipse cx="49" cy="98" rx="5.2" ry="6.2" fill="#3a2a48" />
+          <ellipse cx="73" cy="98" rx="5.2" ry="6.2" fill="#3a2a48" />
+          <circle cx="51" cy="95.5" r="2.2" fill="#ffffff" />
+          <circle cx="47.5" cy="100.5" r="1.1" fill="#ffffff" />
+          <circle cx="75" cy="95.5" r="2.2" fill="#ffffff" />
+          <circle cx="71.5" cy="100.5" r="1.1" fill="#ffffff" />
+          <ellipse cx="41" cy="105" rx="6" ry="3.4" fill="#ffa1c5" opacity="0.72" />
+          <ellipse cx="81" cy="105" rx="6" ry="3.4" fill="#ffa1c5" opacity="0.72" />
+          <path d="M55 107 Q61 113 67 107" fill="none" stroke="#854b62" stroke-width="2.2" stroke-linecap="round" />
+        </g>
+
+        <!-- CHIBI GIRL (Right) -->
+        <g transform="translate(8, 2)">
+          <rect x="116" y="164" width="10" height="15" rx="5" fill="#ffe7dc" />
+          <rect x="132" y="164" width="10" height="15" rx="5" fill="#ffe7dc" />
+          <ellipse cx="121" cy="179" rx="7.5" ry="4.5" fill="#d97aa9" />
+          <ellipse cx="137" cy="179" rx="7.5" ry="4.5" fill="#d97aa9" />
+          <path d="M110 128 C110 118, 148 118, 148 128 L156 164 C156 169, 102 169, 102 164 Z" fill="#dfc4ff" stroke="#a67cd6" stroke-width="2.4" />
+          <path d="M116 123 Q129 133 142 123" fill="#ffffff" stroke="#c39eed" stroke-width="1.5" />
+          <circle cx="129" cy="131" r="3.6" fill="#f37db0" />
+          <path d="M108 134 C100 142, 102 152, 108 154" fill="none" stroke="#dfc4ff" stroke-width="9" stroke-linecap="round" />
+          <circle cx="108" cy="154" r="5" fill="#ffe7dc" />
+          <g class="chibi-wave-arm-r" style="transform-origin: 149px 134px;">
+            <path d="M149 133 C164 126, 170 112, 165 103" fill="none" stroke="#dfc4ff" stroke-width="10" stroke-linecap="round" />
+            <circle cx="165" cy="101" r="6" fill="#ffe7dc" stroke="#d9b3a3" stroke-width="1.6" />
+          </g>
+          <path d="M94 94 C90 66, 108 52, 129 52 C150 52, 168 66, 164 94 C166 116, 162 134, 152 138 L106 138 C96 134, 92 116, 94 94 Z" fill="#5e3d63" />
+          <ellipse cx="129" cy="96" rx="30" ry="26" fill="#ffe7dc" stroke="#c89fa8" stroke-width="2" />
+          <path d="M98 92 C100 66, 114 58, 129 58 C144 58, 158 66, 160 92 C152 80, 144 79, 138 86 C132 76, 124 76, 118 85 C111 78, 105 82, 98 92 Z" fill="#5e3d63" />
+          <ellipse cx="151" cy="70" rx="7" ry="4.5" fill="#9fd0ff" transform="rotate(-18 151 70)" />
+          <circle cx="151" cy="70" r="2.5" fill="#ffe89e" />
+          <path d="M114 66 C123 62, 133 62, 141 66" fill="none" stroke="#8e6896" stroke-width="2.8" stroke-linecap="round" opacity="0.65" />
+          <ellipse cx="117" cy="98" rx="5.2" ry="6.2" fill="#3a2a48" />
+          <ellipse cx="141" cy="98" rx="5.2" ry="6.2" fill="#3a2a48" />
+          <circle cx="119" cy="95.5" r="2.2" fill="#ffffff" />
+          <circle cx="115.5" cy="100.5" r="1.1" fill="#ffffff" />
+          <circle cx="143" cy="95.5" r="2.2" fill="#ffffff" />
+          <circle cx="139.5" cy="100.5" r="1.1" fill="#ffffff" />
+          <ellipse cx="109" cy="105" rx="6" ry="3.4" fill="#ff9cc2" opacity="0.78" />
+          <ellipse cx="149" cy="105" rx="6" ry="3.4" fill="#ff9cc2" opacity="0.78" />
+          <path d="M123 106.5 Q129 112.5 135 106.5" fill="none" stroke="#8c4863" stroke-width="2.2" stroke-linecap="round" />
+        </g>
+      </g>
+
+      <!-- Scene 2: Chibi girl making a cute heart gesture -->
+      <g id="chibi-girl-heart">
+        <ellipse cx="70" cy="156" rx="40" ry="7" fill="#8b68c9" opacity="0.14" />
+        <path class="chibi-heart-beat" d="M70 20 C62 12, 54 18, 57 26 C60 32, 70 38, 70 38 C70 38, 80 32, 83 26 C86 18, 78 12, 70 20 Z" fill="#f37db0" stroke="#ffffff" stroke-width="2" />
+        <rect x="57" y="136" width="9" height="14" rx="4.5" fill="#ffe7dc" />
+        <rect x="74" y="136" width="9" height="14" rx="4.5" fill="#ffe7dc" />
+        <ellipse cx="61.5" cy="150" rx="7" ry="4" fill="#d97aa9" />
+        <ellipse cx="78.5" cy="150" rx="7" ry="4" fill="#d97aa9" />
+        <path d="M51 102 C51 94, 89 94, 89 102 L96 136 C96 141, 44 141, 44 136 Z" fill="#ffd2e6" stroke="#e07ea9" stroke-width="2.2" />
+        <path d="M58 98 Q70 106 82 98" fill="#ffffff" stroke="#e6a6c2" stroke-width="1.4" />
+        <path d="M50 108 C42 114, 52 124, 62 122" fill="none" stroke="#ffd2e6" stroke-width="9" stroke-linecap="round" />
+        <path d="M90 108 C98 114, 88 124, 78 122" fill="none" stroke="#ffd2e6" stroke-width="9" stroke-linecap="round" />
+        <path d="M70 112 C64 106, 57 111, 60 117 C62 122, 70 127, 70 127 C70 127, 78 122, 80 117 C83 111, 76 106, 70 112 Z" fill="#ff7db2" stroke="#ffffff" stroke-width="1.8" />
+        <circle cx="62" cy="121" r="4.5" fill="#ffe7dc" />
+        <circle cx="78" cy="121" r="4.5" fill="#ffe7dc" />
+        <path d="M36 72 C32 45, 50 32, 70 32 C90 32, 108 45, 104 72 C106 92, 102 108, 92 112 L48 112 C38 108, 34 92, 36 72 Z" fill="#5e3d63" />
+        <ellipse cx="70" cy="74" rx="28" ry="24" fill="#ffe7dc" stroke="#c89fa8" stroke-width="2" />
+        <path d="M41 70 C43 46, 56 38, 70 38 C84 38, 97 46, 99 70 C92 59, 85 58, 79 65 C73 56, 65 56, 59 64 C52 58, 47 61, 41 70 Z" fill="#5e3d63" />
+        <circle cx="92" cy="48" r="6" fill="#ffe69a" />
+        <circle cx="92" cy="48" r="2.8" fill="#ffffff" />
+        <path d="M54 75 Q60 68 66 75" fill="none" stroke="#3a2a48" stroke-width="3" stroke-linecap="round" />
+        <path d="M74 75 Q80 68 86 75" fill="none" stroke="#3a2a48" stroke-width="3" stroke-linecap="round" />
+        <ellipse cx="51" cy="82" rx="5.5" ry="3.2" fill="#ff9cc2" opacity="0.8" />
+        <ellipse cx="89" cy="82" rx="5.5" ry="3.2" fill="#ff9cc2" opacity="0.8" />
+        <path d="M64 84 Q70 90 76 84" fill="none" stroke="#8c4863" stroke-width="2.2" stroke-linecap="round" />
+      </g>
+
+      <!-- Scene 3: Chibi boy holding a cute pastel flower -->
+      <g id="chibi-boy-flower">
+        <ellipse cx="70" cy="156" rx="40" ry="7" fill="#6f9ad6" opacity="0.14" />
+        <rect x="55" y="136" width="11" height="14" rx="5" fill="#6f7ea8" />
+        <rect x="74" y="136" width="11" height="14" rx="5" fill="#6f7ea8" />
+        <ellipse cx="60.5" cy="150" rx="7.5" ry="4" fill="#4b4770" />
+        <ellipse cx="79.5" cy="150" rx="7.5" ry="4" fill="#4b4770" />
+        <path d="M48 106 C48 94, 92 94, 92 106 L94 136 C94 142, 46 142, 46 136 Z" fill="#9bcaff" stroke="#5c93cf" stroke-width="2.2" />
+        <path d="M64 99 L64 114 M76 99 L76 114" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+        <line x1="36" y1="120" x2="28" y2="86" stroke="#76b599" stroke-width="3" stroke-linecap="round" />
+        <circle cx="28" cy="84" r="9" fill="#ffc4dc" />
+        <circle cx="28" cy="84" r="4" fill="#ffe69a" />
+        <path d="M48 110 C38 116, 36 122, 34 122" fill="none" stroke="#9bcaff" stroke-width="9" stroke-linecap="round" />
+        <circle cx="34" cy="122" r="5" fill="#ffe7dc" />
+        <path d="M92 110 C99 118, 97 128, 91 130" fill="none" stroke="#9bcaff" stroke-width="9" stroke-linecap="round" />
+        <circle cx="91" cy="130" r="4.5" fill="#ffe7dc" />
+        <circle cx="70" cy="69" r="32" fill="#46385a" />
+        <ellipse cx="70" cy="74" rx="28" ry="24" fill="#ffe7dc" stroke="#c89fa8" stroke-width="2" />
+        <path d="M41 70 C42 44, 60 38, 72 38 C85 38, 100 47, 99 70 C93 59, 85 57, 78 63 C72 54, 62 54, 57 63 C51 58, 46 61, 41 70 Z" fill="#46385a" />
+        <ellipse cx="59" cy="75" rx="4.8" ry="5.8" fill="#3a2a48" />
+        <ellipse cx="81" cy="75" rx="4.8" ry="5.8" fill="#3a2a48" />
+        <circle cx="61" cy="72.5" r="2" fill="#ffffff" />
+        <circle cx="83" cy="72.5" r="2" fill="#ffffff" />
+        <ellipse cx="51" cy="82" rx="5.5" ry="3.2" fill="#ff9ec2" opacity="0.72" />
+        <ellipse cx="89" cy="82" rx="5.5" ry="3.2" fill="#ff9ec2" opacity="0.72" />
+        <path d="M64 84 Q70 89 76 84" fill="none" stroke="#854b62" stroke-width="2.2" stroke-linecap="round" />
+        <text x="98" y="42" font-size="18" fill="#f37db0">♡</text>
+      </g>
+
+      <!-- Scene 4: Cute chibi couple holding hands -->
+      <g id="chibi-couple-hands">
+        <ellipse cx="102" cy="182" rx="72" ry="9" fill="#8b68c9" opacity="0.15" />
+        <path class="chibi-heart-beat" d="M102 36 C94 28, 86 34, 89 42 C92 48, 102 54, 102 54 C102 54, 112 48, 115 42 C118 34, 110 28, 102 36 Z" fill="#f37db0" stroke="#ffffff" stroke-width="2" />
+        <path d="M84 22 L86 27 L91 29 L86 31 L84 36 L82 31 L77 29 L82 27 Z" fill="#ffe69a" />
+        <path d="M122 18 L124 23 L129 25 L124 27 L122 32 L120 27 L115 25 L120 23 Z" fill="#ffffff" />
+        <rect x="48" y="160" width="11" height="15" rx="5" fill="#6f7ea8" />
+        <rect x="65" y="160" width="11" height="15" rx="5" fill="#6f7ea8" />
+        <ellipse cx="53.5" cy="176" rx="7.5" ry="4.5" fill="#4b4770" />
+        <ellipse cx="70.5" cy="176" rx="7.5" ry="4.5" fill="#4b4770" />
+        <path d="M40 130 C40 116, 84 116, 84 130 L86 160 C86 166, 38 166, 38 160 Z" fill="#9bcaff" stroke="#5c93cf" stroke-width="2.2" />
+        <path d="M40 134 C33 142, 34 152, 40 154" fill="none" stroke="#9bcaff" stroke-width="9" stroke-linecap="round" />
+        <circle cx="40" cy="154" r="5" fill="#ffe7dc" />
+        <path d="M83 134 L100 148" fill="none" stroke="#9bcaff" stroke-width="9" stroke-linecap="round" />
+        <circle cx="62" cy="89" r="33" fill="#46385a" />
+        <ellipse cx="62" cy="94" rx="29" ry="25" fill="#ffe7dc" stroke="#c89fa8" stroke-width="2" />
+        <path d="M32 89 C33 62, 52 56, 64 56 C78 56, 93 65, 92 89 C86 78, 77 76, 71 82 C65 73, 55 73, 49 82 C43 77, 37 80, 32 89 Z" fill="#46385a" />
+        <ellipse cx="51" cy="96" rx="4.8" ry="5.8" fill="#3a2a48" />
+        <ellipse cx="73" cy="96" rx="4.8" ry="5.8" fill="#3a2a48" />
+        <circle cx="53" cy="93.5" r="2" fill="#ffffff" />
+        <circle cx="75" cy="93.5" r="2" fill="#ffffff" />
+        <ellipse cx="43" cy="103" rx="5.5" ry="3.2" fill="#ffa1c5" opacity="0.72" />
+        <ellipse cx="81" cy="103" rx="5.5" ry="3.2" fill="#ffa1c5" opacity="0.72" />
+        <path d="M56 104.5 Q62 110 68 104.5" fill="none" stroke="#854b62" stroke-width="2.2" stroke-linecap="round" />
+        <rect x="128" y="160" width="9" height="15" rx="4.5" fill="#ffe7dc" />
+        <rect x="144" y="160" width="9" height="15" rx="4.5" fill="#ffe7dc" />
+        <ellipse cx="132.5" cy="176" rx="7" ry="4.2" fill="#d97aa9" />
+        <ellipse cx="148.5" cy="176" rx="7" ry="4.2" fill="#d97aa9" />
+        <path d="M122 128 C122 118, 158 118, 158 128 L166 161 C166 166, 114 166, 114 161 Z" fill="#e1c4ff" stroke="#a67cd6" stroke-width="2.2" />
+        <path d="M160 134 C167 142, 166 152, 160 154" fill="none" stroke="#e1c4ff" stroke-width="9" stroke-linecap="round" />
+        <circle cx="160" cy="154" r="5" fill="#ffe7dc" />
+        <path d="M121 134 L104 148" fill="none" stroke="#e1c4ff" stroke-width="9" stroke-linecap="round" />
+        <circle cx="102" cy="149" r="7" fill="#ffe7dc" stroke="#e3a6be" stroke-width="1.8" />
+        <text x="102" y="142" text-anchor="middle" font-size="13" fill="#ff6ea9">♥</text>
+        <path d="M107 92 C104 65, 121 52, 140 52 C160 52, 177 65, 173 92 C175 114, 171 130, 162 135 L118 135 C109 130, 105 114, 107 92 Z" fill="#5e3d63" />
+        <ellipse cx="140" cy="94" rx="28" ry="25" fill="#ffe7dc" stroke="#c89fa8" stroke-width="2" />
+        <path d="M111 89 C113 65, 126 57, 140 57 C154 57, 167 65, 169 89 C162 78, 155 77, 149 84 C143 75, 135 75, 130 83 C123 77, 117 80, 111 89 Z" fill="#5e3d63" />
+        <ellipse cx="160" cy="69" rx="6.5" ry="4" fill="#ffc4dc" transform="rotate(-20 160 69)" />
+        <ellipse cx="129" cy="96" rx="4.8" ry="5.8" fill="#3a2a48" />
+        <ellipse cx="151" cy="96" rx="4.8" ry="5.8" fill="#3a2a48" />
+        <circle cx="131" cy="93.5" r="2" fill="#ffffff" />
+        <circle cx="153" cy="93.5" r="2" fill="#ffffff" />
+        <ellipse cx="121" cy="103" rx="5.5" ry="3.2" fill="#ff9cc2" opacity="0.78" />
+        <ellipse cx="159" cy="103" rx="5.5" ry="3.2" fill="#ff9cc2" opacity="0.78" />
+        <path d="M134 104.5 Q140 110 146 104.5" fill="none" stroke="#8c4863" stroke-width="2.2" stroke-linecap="round" />
+      </g>
+
+      <!-- Scene 5: Chibi couple sitting together under a crescent moon & stars -->
+      <g id="chibi-couple-stargaze">
+        <circle cx="110" cy="48" r="34" fill="#fff5cc" opacity="0.32" />
+        <path d="M122 28 A22 22 0 1 0 128 66 A18 18 0 1 1 122 28 Z" fill="#fff0a8" stroke="#f0c869" stroke-width="1.5" />
+        <path d="M48 34 L50 39 L55 41 L50 43 L48 48 L46 43 L41 41 L46 39 Z" fill="#ffffff" />
+        <path d="M168 42 L170 47 L175 49 L170 51 L168 56 L166 51 L161 49 L166 47 Z" fill="#ffe69a" />
+        <path d="M24 166 H196 C206 166 212 158 210 149 C208 140 198 134 188 138 C180 126 162 124 152 132 C136 122 86 122 70 132 C58 124 40 126 32 138 C22 135 12 142 12 152 C12 161 18 166 24 166 Z" fill="#ffffff" opacity="0.88" stroke="#d5c6f5" stroke-width="2" />
+        <path d="M62 120 C62 108, 102 108, 102 120 L106 146 C106 151, 58 151, 58 146 Z" fill="#8ec5ff" stroke="#5c93cf" stroke-width="2.2" />
+        <circle cx="82" cy="88" r="28" fill="#46385a" />
+        <ellipse cx="82" cy="92" rx="24" ry="21" fill="#ffe7dc" stroke="#c89fa8" stroke-width="1.8" />
+        <path d="M57 88 C58 66, 74 60, 84 60 C96 60, 108 68, 107 88 C101 79, 94 78, 88 83 C83 75, 76 75, 71 82 C66 78, 61 81, 57 88 Z" fill="#46385a" />
+        <ellipse cx="74" cy="93" rx="3.8" ry="4.6" fill="#3a2a48" />
+        <ellipse cx="92" cy="93" rx="3.8" ry="4.6" fill="#3a2a48" />
+        <circle cx="75.5" cy="91" r="1.6" fill="#ffffff" />
+        <circle cx="93.5" cy="91" r="1.6" fill="#ffffff" />
+        <ellipse cx="67" cy="99" rx="4.5" ry="2.6" fill="#ffa1c5" opacity="0.72" />
+        <ellipse cx="98" cy="99" rx="4.5" ry="2.6" fill="#ffa1c5" opacity="0.72" />
+        <path d="M78 100 Q83 104 88 100" fill="none" stroke="#854b62" stroke-width="2" stroke-linecap="round" />
+        <path d="M112 122 C112 112, 148 112, 148 122 L156 146 C156 151, 106 151, 106 146 Z" fill="#dfc4ff" stroke="#a67cd6" stroke-width="2.2" />
+        <path d="M104 94 C102 70, 117 59, 134 59 C151 59, 165 70, 162 94 C164 112, 160 124, 152 128 L116 128 C108 124, 103 112, 104 94 Z" fill="#5e3d63" />
+        <ellipse cx="132" cy="94" rx="23" ry="20" fill="#ffe7dc" stroke="#c89fa8" stroke-width="1.8" />
+        <path d="M109 90 C111 70, 122 64, 133 64 C144 64, 155 70, 156 90 C150 81, 144 80, 139 85 C134 78, 127 78, 123 84 C118 80, 113 82, 109 90 Z" fill="#5e3d63" />
+        <ellipse cx="123" cy="95" rx="3.8" ry="4.6" fill="#3a2a48" />
+        <ellipse cx="141" cy="95" rx="3.8" ry="4.6" fill="#3a2a48" />
+        <circle cx="124.5" cy="93" r="1.6" fill="#ffffff" />
+        <circle cx="142.5" cy="93" r="1.6" fill="#ffffff" />
+        <ellipse cx="116" cy="101" rx="4.5" ry="2.6" fill="#ff9cc2" opacity="0.78" />
+        <ellipse cx="148" cy="101" rx="4.5" ry="2.6" fill="#ff9cc2" opacity="0.78" />
+        <path d="M127 102 Q132 106 137 102" fill="none" stroke="#8c4863" stroke-width="2" stroke-linecap="round" />
+        <path class="chibi-heart-beat" d="M108 66 C103 61, 98 65, 100 70 C102 74, 108 78, 108 78 C108 78, 114 74, 116 70 C118 65, 113 61, 108 66 Z" fill="#ff7cb4" stroke="#ffffff" stroke-width="1.5" />
+      </g>
+
+      <!-- Scene 6: Chibi couple holding a glowing love letter together -->
+      <g id="chibi-couple-letter">
+        <ellipse cx="100" cy="176" rx="68" ry="8" fill="#8b68c9" opacity="0.15" />
+        <path class="chibi-heart-beat" d="M100 34 C92 26, 84 32, 87 40 C90 46, 100 52, 100 52 C100 52, 110 46, 113 40 C116 32, 108 26, 100 34 Z" fill="#f37db0" stroke="#ffffff" stroke-width="2" />
+        <rect x="44" y="156" width="11" height="14" rx="5" fill="#6f7ea8" />
+        <rect x="61" y="156" width="11" height="14" rx="5" fill="#6f7ea8" />
+        <ellipse cx="49.5" cy="171" rx="7" ry="4" fill="#4b4770" />
+        <ellipse cx="66.5" cy="171" rx="7" ry="4" fill="#4b4770" />
+        <path d="M37 126 C37 113, 79 113, 79 126 L81 156 C81 161, 35 161, 35 156 Z" fill="#9bcaff" stroke="#5c93cf" stroke-width="2.2" />
+        <circle cx="58" cy="86" r="31" fill="#46385a" />
+        <ellipse cx="58" cy="91" rx="27" ry="23" fill="#ffe7dc" stroke="#c89fa8" stroke-width="2" />
+        <path d="M30 86 C31 61, 48 55, 60 55 C73 55, 87 64, 86 86 C80 76, 72 74, 66 80 C61 71, 51 71, 46 80 C40 75, 35 78, 30 86 Z" fill="#46385a" />
+        <path d="M44 92 Q50 86 56 92" fill="none" stroke="#3a2a48" stroke-width="2.8" stroke-linecap="round" />
+        <path d="M62 92 Q68 86 74 92" fill="none" stroke="#3a2a48" stroke-width="2.8" stroke-linecap="round" />
+        <ellipse cx="41" cy="99" rx="5" ry="3" fill="#ffa1c5" opacity="0.72" />
+        <ellipse cx="75" cy="99" rx="5" ry="3" fill="#ffa1c5" opacity="0.72" />
+        <path d="M53 101 Q58 106 63 101" fill="none" stroke="#854b62" stroke-width="2" stroke-linecap="round" />
+        <rect x="128" y="156" width="9" height="14" rx="4.5" fill="#ffe7dc" />
+        <rect x="143" y="156" width="9" height="14" rx="4.5" fill="#ffe7dc" />
+        <ellipse cx="132.5" cy="171" rx="7" ry="4" fill="#d97aa9" />
+        <ellipse cx="147.5" cy="171" rx="7" ry="4" fill="#d97aa9" />
+        <path d="M122 124 C122 114, 158 114, 158 124 L164 156 C164 161, 114 161, 114 156 Z" fill="#dfc4ff" stroke="#a67cd6" stroke-width="2.2" />
+        <path d="M109 89 C106 63, 122 50, 141 50 C160 50, 176 63, 172 89 C174 109, 170 124, 161 129 L119 129 C110 124, 106 109, 109 89 Z" fill="#5e3d63" />
+        <ellipse cx="140" cy="91" rx="26" ry="23" fill="#ffe7dc" stroke="#c89fa8" stroke-width="2" />
+        <path d="M113 86 C115 63, 127 56, 140 56 C153 56, 165 63, 167 86 C160 76, 153 75, 148 81 C142 73, 135 73, 130 80 C124 75, 118 78, 113 86 Z" fill="#5e3d63" />
+        <path d="M125 92 Q131 86 137 92" fill="none" stroke="#3a2a48" stroke-width="2.8" stroke-linecap="round" />
+        <path d="M143 92 Q149 86 155 92" fill="none" stroke="#3a2a48" stroke-width="2.8" stroke-linecap="round" />
+        <ellipse cx="122" cy="99" rx="5" ry="3" fill="#ff9cc2" opacity="0.78" />
+        <ellipse cx="158" cy="99" rx="5" ry="3" fill="#ff9cc2" opacity="0.78" />
+        <path d="M134 101 Q140 106 146 101" fill="none" stroke="#8c4863" stroke-width="2" stroke-linecap="round" />
+        <rect x="76" y="124" width="48" height="32" rx="6" fill="#fffaf9" stroke="#e597b8" stroke-width="2.2" />
+        <path d="M77 126 L100 143 L123 126" fill="none" stroke="#e597b8" stroke-width="2" stroke-linejoin="round" />
+        <circle cx="100" cy="142" r="6" fill="#f37db0" />
+        <text x="100" y="145" text-anchor="middle" font-size="8" fill="#ffffff">♥</text>
+        <circle cx="76" cy="138" r="5" fill="#ffe7dc" />
+        <circle cx="124" cy="138" r="5" fill="#ffe7dc" />
+      </g>
+    </defs>
+  </svg>
+
+  <main id="app" class="app">
+
+    <!-- ==============================================================
+         PAGE 1: NEW YEAR INTRODUCTION
+         ============================================================== -->
+    <section id="page-1" class="page page-intro active" aria-label="New Year Introduction">
+      <!-- Corner floral arrangements -->
+      <div class="floral-cluster top-left" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-a"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-lg"><use href="#svg-blossom" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-sm"><use href="#svg-blossom" /></svg>
+      </div>
+      <div class="floral-cluster top-right" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-b"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-lg"><use href="#svg-blossom" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-sm"><use href="#svg-blossom" /></svg>
+      </div>
+      <div class="floral-cluster bottom-left" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-c"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-md"><use href="#svg-blossom" /></svg>
+      </div>
+      <div class="floral-cluster bottom-right" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-d"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-md"><use href="#svg-blossom" /></svg>
+      </div>
+
+      <!-- Subtle glowing orbs & dreamy fantasy clouds -->
+      <div class="bokeh bokeh-1" aria-hidden="true"></div>
+      <div class="bokeh bokeh-2" aria-hidden="true"></div>
+      <div class="bokeh bokeh-3" aria-hidden="true"></div>
+      <svg viewBox="0 0 150 66" class="dreamy-cloud cloud-a" aria-hidden="true"><use href="#svg-cloud" /></svg>
+      <svg viewBox="0 0 150 66" class="dreamy-cloud cloud-b" aria-hidden="true"><use href="#svg-cloud" /></svg>
+      <svg viewBox="0 0 150 66" class="dreamy-cloud cloud-c" aria-hidden="true"><use href="#svg-cloud" /></svg>
+
+      <!-- Cute chibi couple illustrations flanking Page 1 (desktop side) -->
+      <div class="chibi-decor chibi-intro-couple" aria-hidden="true">
+        <svg viewBox="0 0 200 200" class="chibi-svg"><use href="#chibi-couple-wave" /></svg>
+      </div>
+      <div class="chibi-decor chibi-intro-stars" aria-hidden="true">
+        <svg viewBox="0 0 220 180" class="chibi-svg"><use href="#chibi-couple-stargaze" /></svg>
+      </div>
+
+      <div class="intro-shell">
+        <div class="year-ribbon">
+          <svg viewBox="0 0 100 100" class="sparkle-icon"><use href="#svg-sparkle" /></svg>
+          <span>Welcome to 2027</span>
+          <svg viewBox="0 0 100 100" class="sparkle-icon"><use href="#svg-sparkle" /></svg>
+        </div>
+
+        <!-- Cute animated gift / love envelope centerpiece -->
+        <div class="intro-gift" aria-hidden="true">
+          <div class="gift-glow"></div>
+          <svg viewBox="0 0 180 140" class="gift-envelope-svg">
+            <!-- Soft floating hearts above envelope -->
+            <text x="58" y="34" class="env-mini-heart h1">♥</text>
+            <text x="90" y="22" class="env-mini-heart h2">♥</text>
+            <text x="122" y="36" class="env-mini-heart h3">♥</text>
+            <!-- Envelope shadow -->
+            <ellipse cx="90" cy="126" rx="58" ry="8" fill="#e599b5" opacity="0.35" />
+            <!-- Back body -->
+            <rect x="28" y="48" width="124" height="72" rx="12" fill="#ffe6f0" stroke="#e58bad" stroke-width="2.5" />
+            <!-- Peeking letter card -->
+            <g class="gift-peek-card">
+              <rect x="44" y="36" width="92" height="54" rx="8" fill="#fffaf7" stroke="#f0b6cb" stroke-width="2" />
+              <line x1="60" y1="52" x2="120" y2="52" stroke="#f4b6cc" stroke-width="3" stroke-linecap="round" />
+              <line x1="66" y1="62" x2="114" y2="62" stroke="#f6cad9" stroke-width="3" stroke-linecap="round" />
+              <text x="90" y="49" text-anchor="middle" font-size="11" fill="#d9a441" font-family="Playfair Display, serif" font-weight="700">2027</text>
+            </g>
+            <!-- Front fold flaps -->
+            <path d="M28 56 L90 95 L152 56 L152 108 A12 12 0 0 1 140 120 L40 120 A12 12 0 0 1 28 108 Z" fill="#ffd1e3" stroke="#e58bad" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M28 112 L74 84" stroke="#f3a6c3" stroke-width="1.8" opacity="0.7" />
+            <path d="M152 112 L106 84" stroke="#f3a6c3" stroke-width="1.8" opacity="0.7" />
+            <!-- Golden bow seal -->
+            <circle cx="90" cy="91" r="14" fill="#f7d586" stroke="#d9a441" stroke-width="2" />
+            <path d="M90 98 C83 93, 81 87, 86 84 C88 83, 90 85, 90 87 C90 85, 92 83, 94 84 C99 87, 97 93, 90 98 Z" fill="#e85d8a" />
+          </svg>
+        </div>
+
+        <h1 class="intro-title">Happy New Year 2027, My Favourite Person! ❤️</h1>
+
+        <p class="intro-subtitle">
+          A new year, a new chapter, but the same special person in my heart.
+        </p>
+
+        <div class="intro-card">
+          <p class="intro-text">
+            I have prepared a little surprise for you. Five little pages, lots of memories and something special waiting at the end.
+          </p>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-glow" data-go-page="2">
+          <span>Start Our Journey 💗</span>
+        </button>
+
+        <p class="intro-footnote">✨ Tap the button whenever your heart is ready ✨</p>
+
+        <div class="chibi-mobile-row" aria-hidden="true">
+          <svg viewBox="0 0 200 200" class="chibi-svg-mobile"><use href="#chibi-couple-wave" /></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================================================
+         PAGE 2: JUST HER – HER PHOTO ALBUM
+         Royal Pink Scrapbook Spread + Polaroid Frame Design
+         ============================================================== -->
+    <section id="page-2" class="page page-her" aria-label="Just Her Photo Album">
+      <!-- Scrapbook scalloped ribbon header border -->
+      <div class="scallop-top" aria-hidden="true"></div>
+
+      <!-- Rich corner decorations so the entire screen feels decorated -->
+      <div class="floral-cluster top-left" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-a"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-lg"><use href="#svg-blossom" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-sm"><use href="#svg-blossom" /></svg>
+      </div>
+      <div class="floral-cluster top-right" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-b"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-md"><use href="#svg-blossom" /></svg>
+      </div>
+      <div class="floral-cluster bottom-right" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-d"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-lg"><use href="#svg-blossom" /></svg>
+      </div>
+
+      <!-- Decorative floating scrapbook doodles around the edges -->
+      <div class="edge-doodle doodle-left-1" aria-hidden="true">💕</div>
+      <div class="edge-doodle doodle-left-2" aria-hidden="true">🌸</div>
+      <div class="edge-doodle doodle-right-1" aria-hidden="true">✨</div>
+      <div class="edge-doodle doodle-right-2" aria-hidden="true">💗</div>
+      <div class="side-ribbon ribbon-left" aria-hidden="true">Just You</div>
+      <div class="side-ribbon ribbon-right" aria-hidden="true">So Pretty</div>
+
+      <!-- Cute chibi illustrations flanking the album (never overlapping photos) -->
+      <div class="chibi-decor chibi-her-left" aria-hidden="true">
+        <svg viewBox="0 0 140 170" class="chibi-svg"><use href="#chibi-girl-heart" /></svg>
+      </div>
+      <div class="chibi-decor chibi-her-right" aria-hidden="true">
+        <svg viewBox="0 0 140 170" class="chibi-svg"><use href="#chibi-boy-flower" /></svg>
+      </div>
+
+      <div class="page-inner her-layout">
+        <header class="section-header">
+          <span class="chapter-pill">Chapter 2 • Her Album</span>
+          <h2 class="section-title">Just Her 💕</h2>
+          <p class="section-subtitle">A whole scrapbook page dedicated to my favourite smile.</p>
+        </header>
+
+        <!-- Full decorated album spread -->
+        <div class="her-album-spread">
+          <!-- Counter ribbon pinned at top of album -->
+          <div class="album-counter-ribbon">
+            <span class="counter-heart">♥</span>
+            <span id="herCounter" class="counter-text">1 / 1</span>
+            <span class="counter-heart">♥</span>
+          </div>
+
+          <!-- Main Polaroid frame with satin bow and washi tape -->
+          <div class="polaroid-stage">
+            <!-- Washi tape strips -->
+            <span class="washi-tape tape-tl" aria-hidden="true"></span>
+            <span class="washi-tape tape-br" aria-hidden="true"></span>
+
+            <!-- Satin pink ribbon bow -->
+            <svg viewBox="0 0 120 100" class="polaroid-bow" aria-hidden="true">
+              <use href="#svg-bow" />
+            </svg>
+
+            <!-- Surrounding mini heart stamps -->
+            <span class="frame-stamp stamp-1" aria-hidden="true">♡</span>
+            <span class="frame-stamp stamp-2" aria-hidden="true">✿</span>
+            <span class="frame-stamp stamp-3" aria-hidden="true">♡</span>
+
+            <figure class="polaroid-card" id="herPolaroid">
+              <div class="polaroid-photo-window" id="herPhotoWindow" data-album="her">
+                <img id="herMainImg" class="album-photo" alt="Her photograph" decoding="async" hidden />
+                <div class="photo-placeholder" id="herPlaceholder" hidden>
+                  <div class="placeholder-icon">📸</div>
+                  <p class="placeholder-title">A lovely photo belongs here</p>
+                  <p class="placeholder-path" id="herPlaceholderPath"></p>
+                  <p class="placeholder-note">Add your photo to the folder to see it shine here!</p>
+                </div>
+              </div>
+              <figcaption class="polaroid-caption">
+                <span id="herCaption" class="caption-text">Simply unforgettable ✨</span>
+                <span id="herDateTag" class="caption-date"></span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Navigation controls -->
+          <div class="album-controls">
+            <button type="button" class="btn btn-nav" id="herPrevBtn">← Previous Photo</button>
+            <div class="counter-pill" id="herCounterPill" aria-live="polite">Photo 1 of 1</div>
+            <button type="button" class="btn btn-nav" id="herNextBtn">Next Photo →</button>
+          </div>
+
+          <!-- Thumbnail previews -->
+          <div class="thumb-strip" id="herThumbs" role="list" aria-label="Her photo thumbnails"></div>
+
+          <p class="swipe-hint">Tip: You can also swipe left/right or use arrow keys 💕</p>
+        </div>
+
+        <footer class="page-footer">
+          <button type="button" class="btn btn-primary btn-glow" data-go-page="3">
+            <span>Next Chapter →</span>
+          </button>
+        </footer>
+
+        <div class="chibi-mobile-row" aria-hidden="true">
+          <svg viewBox="0 0 140 170" class="chibi-svg-mobile-sm"><use href="#chibi-girl-heart" /></svg>
+          <svg viewBox="0 0 140 170" class="chibi-svg-mobile-sm"><use href="#chibi-boy-flower" /></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================================================
+         PAGE 3: OUR MEMORIES – PHOTOS OF BOTH OF US
+         Distinct Design: Fairy Lights + Memory Timeline + Collage Desk
+         ============================================================== -->
+    <section id="page-3" class="page page-ours" aria-label="Our Memories Photo Album">
+      <!-- Hanging warm golden fairy lights SVG across top -->
+      <div class="fairy-lights" aria-hidden="true">
+        <svg viewBox="0 0 1200 90" preserveAspectRatio="none" class="fairy-svg">
+          <path d="M0,18 Q150,74 300,26 T600,30 T900,24 T1200,18" fill="none" stroke="#c892a8" stroke-width="2.5" opacity="0.7" />
+          <g class="fairy-bulbs">
+            <circle cx="95" cy="40" r="6" class="bulb b1" />
+            <circle cx="205" cy="47" r="6.5" class="bulb b2" />
+            <circle cx="310" cy="27" r="5.5" class="bulb b3" />
+            <circle cx="430" cy="36" r="6.5" class="bulb b1" />
+            <circle cx="560" cy="34" r="6" class="bulb b2" />
+            <circle cx="695" cy="33" r="6.5" class="bulb b3" />
+            <circle cx="825" cy="35" r="5.8" class="bulb b1" />
+            <circle cx="955" cy="28" r="6.5" class="bulb b2" />
+            <circle cx="1085" cy="31" r="6" class="bulb b3" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Bottom corner floral accents -->
+      <div class="floral-cluster bottom-left" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-c"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-lg"><use href="#svg-blossom" /></svg>
+      </div>
+      <div class="floral-cluster bottom-right" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-d"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-md"><use href="#svg-blossom" /></svg>
+      </div>
+
+      <!-- Cute chibi couple holding hands in decorative edge space -->
+      <div class="chibi-decor chibi-ours-left" aria-hidden="true">
+        <svg viewBox="0 0 204 196" class="chibi-svg"><use href="#chibi-couple-hands" /></svg>
+      </div>
+      <div class="chibi-decor chibi-ours-right" aria-hidden="true">
+        <svg viewBox="0 0 140 170" class="chibi-svg"><use href="#chibi-girl-heart" /></svg>
+      </div>
+
+      <div class="page-inner ours-layout">
+        <header class="section-header">
+          <span class="chapter-pill pill-lavender">Chapter 3 • Us Together</span>
+          <h2 class="section-title">Our Memories 💗</h2>
+          <p class="playful-warning">Warning: Too many beautiful memories ahead! 😂❤️</p>
+        </header>
+
+        <!-- Decorative interactive memory timeline track -->
+        <div class="memory-timeline" aria-label="Memory timeline">
+          <div class="timeline-line" aria-hidden="true"></div>
+          <div class="timeline-nodes" id="ourTimeline"></div>
+        </div>
+
+        <!-- Creative Collage Desk Stage (distinct from Page 2!) -->
+        <div class="collage-desk">
+          <!-- Peeking decorative background Polaroid silhouettes -->
+          <div class="peek-card peek-left" aria-hidden="true">
+            <div class="peek-photo"></div>
+            <span class="peek-tape"></span>
+            <p>Us ♥</p>
+          </div>
+          <div class="peek-card peek-right" aria-hidden="true">
+            <div class="peek-photo"></div>
+            <span class="peek-tape"></span>
+            <p>Forever ✨</p>
+          </div>
+
+          <!-- Cute scrapbook stickers around collage -->
+          <div class="sticker sticker-ticket" aria-hidden="true">
+            <span>ADMIT TWO</span>
+            <strong>★ MEMORIES ★</strong>
+          </div>
+          <div class="sticker sticker-love" aria-hidden="true">Me + You = ♥</div>
+          <div class="sticker sticker-flower" aria-hidden="true">
+            <svg viewBox="0 0 100 100"><use href="#svg-blossom" /></svg>
+          </div>
+          <div class="sticker sticker-stamp" aria-hidden="true">
+            <span>EST.</span>
+            <strong>US</strong>
+          </div>
+
+          <!-- Main Postcard / Film-border Memory Frame -->
+          <figure class="postcard-frame" id="ourPostcard">
+            <span class="postcard-pin" aria-hidden="true"></span>
+            <div class="postcard-top-bar">
+              <span class="postcard-tag">♡ Our Scrapbook Reel</span>
+              <span class="postcard-count" id="ourCounter">1 / 1</span>
+            </div>
+
+            <div class="postcard-photo-window" id="ourPhotoWindow" data-album="our">
+              <img id="ourMainImg" class="album-photo" alt="Photo of us together" decoding="async" hidden />
+              <div class="photo-placeholder" id="ourPlaceholder" hidden>
+                <div class="placeholder-icon">💑</div>
+                <p class="placeholder-title">A memory of us belongs here</p>
+                <p class="placeholder-path" id="ourPlaceholderPath"></p>
+                <p class="placeholder-note">Add your couple photos to view them in this collage!</p>
+              </div>
+            </div>
+
+            <figcaption class="postcard-caption">
+              <span id="ourDateTag" class="postcard-date"></span>
+              <span id="ourCaption" class="postcard-note">Every laugh with you feels like home 💗</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Album navigation controls -->
+        <div class="album-controls ours-controls">
+          <button type="button" class="btn btn-nav btn-nav-lavender" id="ourPrevBtn">← Previous Photo</button>
+          <div class="counter-pill pill-gold-border" id="ourCounterPill" aria-live="polite">Memory 1 of 1</div>
+          <button type="button" class="btn btn-nav btn-nav-lavender" id="ourNextBtn">Next Photo →</button>
+        </div>
+
+        <!-- Thumbnail filmstrip -->
+        <div class="thumb-strip thumb-filmstrip" id="ourThumbs" role="list" aria-label="Our memories thumbnails"></div>
+
+        <footer class="page-footer">
+          <button type="button" class="btn btn-primary btn-glow" data-go-page="4">
+            <span>Continue to Our Special Moment →</span>
+          </button>
+        </footer>
+
+        <div class="chibi-mobile-row" aria-hidden="true">
+          <svg viewBox="0 0 204 196" class="chibi-svg-mobile"><use href="#chibi-couple-hands" /></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================================================
+         PAGE 4: ONE SPECIAL PHOTO + FUNNY YES/NO INTERACTION
+         ============================================================== -->
+    <section id="page-4" class="page page-special" aria-label="One Special Photo">
+      <!-- Dreamy romantic radial spotlight & glowing corner flowers -->
+      <div class="spotlight-halo" aria-hidden="true"></div>
+      <div class="floral-cluster top-left" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-a"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-lg"><use href="#svg-blossom" /></svg>
+      </div>
+      <div class="floral-cluster top-right" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-b"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-lg"><use href="#svg-blossom" /></svg>
+      </div>
+      <div class="floral-cluster bottom-left" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-c"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-md"><use href="#svg-blossom" /></svg>
+      </div>
+      <div class="floral-cluster bottom-right" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-d"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-md"><use href="#svg-blossom" /></svg>
+      </div>
+
+      <!-- Dreamy stargazing chibi couple flanking the cinematic special frame -->
+      <div class="chibi-decor chibi-special-left" aria-hidden="true">
+        <svg viewBox="0 0 220 180" class="chibi-svg"><use href="#chibi-couple-stargaze" /></svg>
+      </div>
+      <div class="chibi-decor chibi-special-right" aria-hidden="true">
+        <svg viewBox="0 0 200 200" class="chibi-svg"><use href="#chibi-couple-wave" /></svg>
+      </div>
+
+      <div class="page-inner special-layout">
+        <header class="section-header">
+          <span class="chapter-pill pill-gold">Chapter 4 • My Favourite Frame</span>
+          <h2 class="section-title special-title">Some moments are simply unforgettable...</h2>
+        </header>
+
+        <!-- Large ornate glowing gallery frame -->
+        <div class="special-frame-wrap">
+          <span class="glow-heart gh-1" aria-hidden="true">❤️</span>
+          <span class="glow-heart gh-2" aria-hidden="true">💗</span>
+          <span class="glow-heart gh-3" aria-hidden="true">✨</span>
+          <span class="glow-heart gh-4" aria-hidden="true">💕</span>
+
+          <div class="ornate-frame">
+            <span class="corner-filigree cf-tl" aria-hidden="true"></span>
+            <span class="corner-filigree cf-tr" aria-hidden="true"></span>
+            <span class="corner-filigree cf-bl" aria-hidden="true"></span>
+            <span class="corner-filigree cf-br" aria-hidden="true"></span>
+
+            <div class="special-photo-window">
+              <img id="specialImg" class="special-photo" alt="Our most special moment" decoding="async" hidden />
+              <div class="photo-placeholder" id="specialPlaceholder" hidden>
+                <div class="placeholder-icon">💖</div>
+                <p class="placeholder-title">Our Special Photo goes right here</p>
+                <p class="placeholder-path" id="specialPlaceholderPath"></p>
+                <p class="placeholder-note">Update specialPhoto in script.js anytime!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="special-message">
+          Among all the memories, this one will always have a special place.
+        </p>
+
+        <!-- Funny YES / NO Interaction (ONLY on Page 4) -->
+        <div class="promise-box" id="promiseBox">
+          <div class="promise-badge">Quick Serious Question 🤭</div>
+          <h3 class="promise-question">
+            Do you promise to keep making beautiful memories with me this year? 💗
+          </h3>
+
+          <div class="promise-buttons" id="promiseButtons">
+            <button type="button" class="btn btn-yes" id="yesBtn">YES ❤️</button>
+            <button type="button" class="btn btn-no" id="noBtn">NO 🙈</button>
+          </div>
+
+          <!-- Harmless funny reaction message for NO button -->
+          <p class="no-reaction-msg" id="noReactionMsg" aria-live="polite"></p>
+
+          <!-- Second YES celebration banner (shown after second YES click) -->
+          <div class="yes-celebration" id="yesCelebration" hidden>
+            <div class="celebration-emoji">🥳💖🎉</div>
+            <p class="celebration-text">Haha! Finally! I knew you would say YES! ❤️</p>
+            <button type="button" class="btn btn-primary btn-glow" data-go-page="5">
+              <span>One Last Surprise Awaits You 💌</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="chibi-mobile-row" aria-hidden="true">
+          <svg viewBox="0 0 220 180" class="chibi-svg-mobile"><use href="#chibi-couple-stargaze" /></svg>
+        </div>
+      </div>
+
+      <!-- Cute playful popup for FIRST YES click -->
+      <div class="cute-modal" id="prankModal" role="dialog" aria-modal="true" aria-labelledby="prankModalTitle" hidden>
+        <div class="cute-modal-backdrop" id="prankBackdrop"></div>
+        <div class="cute-modal-card">
+          <!-- Adorable custom inline SVG cartoon bunny/bear character -->
+          <div class="cartoon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 180 150" class="cartoon-character">
+              <!-- Soft aura -->
+              <circle cx="90" cy="86" r="56" fill="#fff0f6" />
+              <!-- Ears -->
+              <ellipse cx="64" cy="40" rx="14" ry="30" fill="#ffe1ee" stroke="#e58bad" stroke-width="3" transform="rotate(-14 64 40)" />
+              <ellipse cx="64" cy="42" rx="7" ry="19" fill="#ffb3cf" transform="rotate(-14 64 40)" />
+              <ellipse cx="116" cy="40" rx="14" ry="30" fill="#ffe1ee" stroke="#e58bad" stroke-width="3" transform="rotate(14 116 40)" />
+              <ellipse cx="116" cy="42" rx="7" ry="19" fill="#ffb3cf" transform="rotate(14 116 40)" />
+              <!-- Head -->
+              <ellipse cx="90" cy="88" rx="48" ry="40" fill="#fff9fb" stroke="#e58bad" stroke-width="3" />
+              <!-- Cheeky blushing cheeks -->
+              <ellipse cx="60" cy="96" rx="10" ry="6" fill="#ff9ec2" opacity="0.7" />
+              <ellipse cx="120" cy="96" rx="10" ry="6" fill="#ff9ec2" opacity="0.7" />
+              <!-- Happy laughing eyes -->
+              <path d="M63 82 Q70 73 77 82" fill="none" stroke="#5b2d43" stroke-width="3.5" stroke-linecap="round" />
+              <path d="M103 82 Q110 73 117 82" fill="none" stroke="#5b2d43" stroke-width="3.5" stroke-linecap="round" />
+              <!-- Tiny nose & cheeky open smile -->
+              <ellipse cx="90" cy="89" rx="4.5" ry="3.2" fill="#e85d8a" />
+              <path d="M78 96 Q90 112 102 96 Z" fill="#f789b0" stroke="#5b2d43" stroke-width="2.5" stroke-linejoin="round" />
+              <!-- Little waving paw -->
+              <g class="cartoon-paw">
+                <ellipse cx="136" cy="108" rx="14" ry="10" fill="#fff9fb" stroke="#e58bad" stroke-width="3" transform="rotate(-25 136 108)" />
+                <circle cx="138" cy="108" r="3.5" fill="#ffb3cf" />
+              </g>
+              <!-- Tiny floating giggle marks -->
+              <text x="26" y="66" font-size="18" fill="#e85d8a">😂</text>
+              <text x="138" y="54" font-size="16" fill="#d9a441">✨</text>
+            </svg>
+          </div>
+          <h4 id="prankModalTitle" class="cute-modal-title">
+            Ohhh! You clicked the wrong button! 😂 Try again!
+          </h4>
+          <p class="cute-modal-sub">Okay, I'll pretend I didn't see that... press YES one more time! 💕</p>
+          <button type="button" class="btn btn-primary" id="prankCloseBtn">
+            Okay, Try Again! 😄
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================================================
+         PAGE 5: THE SPECIAL LETTER – OUR FINAL SURPRISE
+         ============================================================== -->
+    <section id="page-5" class="page page-letter" aria-label="The Special Letter">
+      <!-- Drifting rose petals container (active on Page 5) -->
+      <div id="petalLayer" class="petal-layer" aria-hidden="true"></div>
+
+      <div class="floral-cluster top-left" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-a"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-md"><use href="#svg-blossom" /></svg>
+      </div>
+      <div class="floral-cluster bottom-right" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="decor-leaf leaf-d"><use href="#svg-leaf" /></svg>
+        <svg viewBox="0 0 100 100" class="decor-flower flower-lg"><use href="#svg-blossom" /></svg>
+      </div>
+
+      <!-- Cute chibi couple holding a glowing love letter -->
+      <div class="chibi-decor chibi-letter-left" aria-hidden="true">
+        <svg viewBox="0 0 200 190" class="chibi-svg"><use href="#chibi-couple-letter" /></svg>
+      </div>
+      <div class="chibi-decor chibi-letter-right" aria-hidden="true">
+        <svg viewBox="0 0 220 180" class="chibi-svg"><use href="#chibi-couple-stargaze" /></svg>
+      </div>
+
+      <div class="page-inner letter-layout">
+        <!-- Stage 1: Sealed Envelope Opening Screen -->
+        <div class="envelope-stage" id="envelopeStage">
+          <span class="chapter-pill pill-gold">Chapter 5 • Final Surprise</span>
+          <h2 class="section-title letter-intro-title">One Last Thing I Want To Tell You...</h2>
+          <p class="envelope-hint">Sealed with a little love, just for your eyes 💌</p>
+
+          <!-- Interactive 3D Envelope -->
+          <div class="envelope-wrapper" id="envelopeWrapper" role="button" tabindex="0" aria-label="Animated love envelope. Click to open.">
+            <div class="envelope-glow"></div>
+            <div class="envelope-3d" id="envelope3d">
+              <div class="env-back"></div>
+              <div class="env-paper">
+                <span class="env-paper-heart">❤️</span>
+                <span class="env-paper-line"></span>
+                <span class="env-paper-line short"></span>
+              </div>
+              <div class="env-front-left"></div>
+              <div class="env-front-right"></div>
+              <div class="env-front-bottom"></div>
+              <div class="env-flap"></div>
+              <div class="env-seal" id="envSeal">
+                <span>♥</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-glow" id="openLetterBtn">
+            <span>Open Your Letter 💌</span>
+          </button>
+        </div>
+
+        <!-- Stage 2: Unfolded Romantic Letter Card -->
+        <article class="letter-paper" id="letterPaper" hidden>
+          <svg viewBox="0 0 100 100" class="paper-watermark" aria-hidden="true">
+            <use href="#svg-blossom" />
+          </svg>
+          <div class="letter-gold-border">
+            <header class="letter-header">
+              <span class="letter-date-label">New Year's Eve • 2027</span>
+              <h2 class="letter-heading">For My Favourite Person</h2>
+              <div class="letter-divider" aria-hidden="true">
+                <span></span><i>♥</i><span></span>
+              </div>
+            </header>
+
+            <!-- Original, simple, emotional English Love Poem -->
+            <section class="poem-section" aria-label="Love Poem">
+              <p class="poem-line">Another year arrives tonight,</p>
+              <p class="poem-line">With softer skies and golden light,</p>
+              <p class="poem-line">Yet every wish I hold inside</p>
+              <p class="poem-line">Is simply walking by your side.</p>
+
+              <p class="poem-break"></p>
+
+              <p class="poem-line">In every laugh we shared this year,</p>
+              <p class="poem-line">In every moment warm and dear,</p>
+              <p class="poem-line">You turned the ordinary days</p>
+              <p class="poem-line">Into my favourite memories.</p>
+
+              <p class="poem-break"></p>
+
+              <p class="poem-line">I don't know what the months will bring,</p>
+              <p class="poem-line">What songs the coming days will sing,</p>
+              <p class="poem-line">I only know I want you near,</p>
+              <p class="poem-line">To love and cherish every year.</p>
+
+              <p class="poem-break"></p>
+
+              <p class="poem-line">So take my hand, my heart, my smile,</p>
+              <p class="poem-line">Let's make this chapter worth our while —</p>
+              <p class="poem-line">Through sunny mornings, storms, and rain,</p>
+              <p class="poem-line">I'll choose you, every time, again.</p>
+            </section>
+
+            <!-- Clearly separated Personal Letter section (exact placeholder requested) -->
+            <section class="personal-letter-section" aria-label="Personal Letter">
+              <div class="personal-letter-label">
+                <span>♡</span> A Note From My Heart <span>♡</span>
+              </div>
+              <div class="personal-letter-body">
+                <p class="personal-placeholder">[MY PERSONAL LETTER WILL BE ADDED HERE]</p>
+              </div>
+            </section>
+
+            <!-- Final Highlighted Proposal-Style Funny Sweet Question -->
+            <section class="final-question-card" aria-label="Final Question">
+              <div class="ring-sparkle" aria-hidden="true">✨ 💍 ✨</div>
+              <p class="final-lead">So, one last question...</p>
+              <h3 class="final-question">WHEN WILL YOU MARRY ME? 💍❤️</h3>
+
+              <button type="button" class="btn btn-secret" id="secretBtn">
+                That's a secret! 🙈
+              </button>
+
+              <div class="secret-response" id="secretResponse" hidden aria-live="polite">
+                <p class="secret-response-text">
+                  Okay, I'll wait... but remember, the countdown has started! 😂❤️
+                </p>
+                <div class="countdown-chip" id="countdownChip">
+                  ⏳ Countdown running: <span id="countdownTimer">00:00:00</span> (and counting...)
+                </div>
+              </div>
+            </section>
+
+            <footer class="letter-footer">
+              <div class="chibi-letter-vignette" aria-hidden="true">
+                <svg viewBox="0 0 200 190" class="chibi-svg-mobile"><use href="#chibi-couple-letter" /></svg>
+              </div>
+              <p class="letter-signoff">Happy New Year 2027, always yours ❤️</p>
+              <button type="button" class="btn btn-ghost" data-go-page="1">
+                ↺ Replay Our Story From Page 1
+              </button>
+            </footer>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
